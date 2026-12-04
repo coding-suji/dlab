@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>디랩 OpenLab 신청 (죽전캠퍼스)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --orange: #FA4616;
+      --orange-dark: #D93A0F;
+      --orange-soft: #FFF1EC;
+      --ink: #16181D;
+      --ink-2: #4B5160;
+      --muted: #8A909C;
+      --bg: #F3F4F7;
+      --card: #FFFFFF;
+      --line: #E6E8EC;
+      --line-soft: #F1F2F5;
+      --blue: #2563EB;
+      --blue-soft: #EAF1FE;
+      --green: #2F7A4A;
+      --green-soft: #E9F5EE;
+      --red: #E03131;
+      --radius: 16px;
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 120px; }
+
+    /* ---------- 상단 소개 ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 22px;
+      padding: 28px 24px 24px;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -60px; top: -60px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: var(--orange);
+      opacity: .9;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #FFB59E; }
+    .hero h1 { margin: 6px 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+    .hero h1 em { font-style: normal; color: var(--orange); }
+    .hero .lead { margin: 0 0 18px; color: #C9CCD3; font-size: 15px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fact { background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; }
+    .fact .k { font-size: 12px; color: #A3A8B3; }
+    .fact .v { font-size: 14px; font-weight: 700; }
+
+    /* ---------- 공통 카드 ---------- */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-top: 12px;
+      box-shadow: 0 1px 2px rgba(22,24,29,.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .step {
+      display: inline-grid; place-items: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--orange); color: #fff; font-size: 12px; font-weight: 800;
+    }
+    .req { color: var(--orange); }
+    .hint { margin: -6px 0 14px; color: var(--muted); font-size: 14px; }
+
+    .activities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .activity {
+      background: var(--line-soft); border-radius: 12px; padding: 12px 10px;
+      font-size: 14px; font-weight: 600; text-align: center;
+    }
+    .activity span { display: block; font-size: 20px; margin-bottom: 2px; }
+    .desc { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); }
+
+    .callout {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px;
+      background: var(--orange-soft); color: #7A2A12; font-size: 14px;
+    }
+    .callout ul { margin: 0; padding-left: 18px; }
+    .callout li + li { margin-top: 4px; }
+
+    /* ---------- 입력 ---------- */
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 13px 14px; font-size: 16px; font-family: inherit;
+      border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field input::placeholder { color: #B4B8C1; }
+    .field input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 4px rgba(250,70,22,.12); }
+
+    .pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pill input { position: absolute; opacity: 0; pointer-events: none; }
+    .pill span {
+      display: block; text-align: center; padding: 12px 6px; border-radius: 12px;
+      border: 1.5px solid var(--line); font-weight: 600; font-size: 15px; cursor: pointer;
+      transition: all .15s;
+    }
+    .pill span:hover { border-color: #C9CDD4; }
+    .pill input:checked + span { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); }
+    .pill input:focus-visible + span { box-shadow: 0 0 0 4px rgba(250,70,22,.2); }
+
+    /* ---------- 시간 선택 ---------- */
+    .slot-head { display: flex; justify-content: space-between; align-items: center; }
+    .counter { font-size: 13px; font-weight: 700; color: var(--ink-2); background: var(--line-soft); padding: 4px 10px; border-radius: 999px; }
+    .counter.on { color: var(--orange-dark); background: var(--orange-soft); }
+    .day { margin-top: 18px; }
+    .day:first-child { margin-top: 4px; }
+    .day-title { display: flex; align-items: baseline; gap: 8px; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+    .day-title small { color: var(--muted); font-weight: 600; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .slot { position: relative; display: block; cursor: pointer; }
+    .slot input { position: absolute; opacity: 0; pointer-events: none; }
+    .slot .box {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff;
+      transition: all .15s;
+    }
+    .slot:hover .box { border-color: #C9CDD4; }
+    .slot .time { font-size: 16px; font-weight: 800; letter-spacing: -.01em; padding-right: 22px; }
+    .slot .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 6px; }
+    .tag { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--green-soft); color: var(--green); }
+    .tag.py { background: var(--blue-soft); color: var(--blue); }
+    .seat { white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .seat.low { color: var(--red); }
+    .check {
+      position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center;
+      color: #fff; font-size: 12px; font-weight: 900; transition: all .15s;
+    }
+    .slot input:checked ~ .box { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 3px rgba(250,70,22,.12); }
+    .slot input:checked ~ .check { background: var(--orange); border-color: var(--orange); }
+    .slot input:focus-visible ~ .box { box-shadow: 0 0 0 4px rgba(250,70,22,.2); }
+    .slot input:disabled ~ .box { opacity: .45; cursor: not-allowed; }
+    .slot.full .box { background: var(--line-soft); opacity: 1; }
+    .slot.full .time { color: var(--muted); text-decoration: line-through; }
+    .slot.full .check { display: none; }
+    .slot.full .seat { color: var(--muted); font-weight: 700; }
+    .slot:has(input:disabled) { cursor: not-allowed; }
+
+    .empty, .loading { text-align: center; padding: 26px 0; color: var(--muted); font-size: 14px; }
+    .skeleton { height: 66px; border-radius: 14px; background: linear-gradient(90deg, var(--line-soft), #E9EBEF, var(--line-soft)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ---------- 제출 바 ---------- */
+    .submit-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+    .submit-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .summary { flex: 1; min-width: 0; font-size: 13px; color: var(--ink-2); }
+    .summary b { color: var(--ink); }
+    .error { color: var(--red); font-weight: 600; }
+    button {
+      flex-shrink: 0;
+      background: var(--orange); color: #fff; border: none; border-radius: 12px;
+      padding: 14px 26px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer;
+      transition: background .15s, transform .05s;
+    }
+    button:hover { background: var(--orange-dark); }
+    button:active { transform: scale(.98); }
+    button:disabled { background: #F5A58F; cursor: wait; }
+
+    /* ---------- 완료 ---------- */
+    .done { text-align: center; padding: 36px 24px; }
+    .done .icon {
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+      background: var(--orange); color: #fff; display: grid; place-items: center; font-size: 32px; font-weight: 900;
+    }
+    .done h2 { justify-content: center; font-size: 20px; }
+    .done-list { list-style: none; padding: 0; margin: 16px auto; max-width: 360px; }
+    .done-list li { background: var(--line-soft); border-radius: 12px; padding: 12px 14px; font-weight: 700; margin-top: 8px; }
+    .done p { color: var(--muted); font-size: 14px; margin: 0; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 520px) {
+      .hero { padding: 24px 20px 20px; }
+      .hero h1 { font-size: 26px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .facts .fact:last-child { grid-column: span 2; }
+      .activities { grid-template-columns: repeat(2, 1fr); }
+      .fields { grid-template-columns: 1fr; }
+      .pills { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="brand">디랩코딩 죽전캠퍼스</div>
+    <h1>Open<em>Lab</em> 신청</h1>
+    <p class="lead">주 1회 무료로 진행되는 자기주도 코딩 학습 시간입니다.</p>
+    <div class="facts">
+      <div class="fact"><div class="k">📅 신청 기간</div><div class="v" id="period">-</div></div>
+      <div class="fact"><div class="k">💸 수강료</div><div class="v">주 1회 무료</div></div>
+      <div class="fact"><div class="k">🧑‍🎓 대상</div><div class="v">초3 이상 재원생</div></div>
+    </div>
+  </section>
+
+  <div id="intro">
+    <section class="card">
+      <h2>💻 OpenLab에서는 이런 활동을 해요</h2>
+      <div class="activities">
+        <div class="activity"><span>📘</span>정규 수업 복습</div>
+        <div class="activity"><span>🎬</span>영상 보강 학습</div>
+        <div class="activity"><span>📝</span>숙제 수행</div>
+        <div class="activity"><span>⌨️</span>타자 연습</div>
+        <div class="activity"><span>🏅</span>자격증 시험 준비</div>
+        <div class="activity"><span>🚀</span>개인프로젝트 지도</div>
+      </div>
+      <p class="desc">담당 전문 교사와 함께 스스로 학습 계획을 세우고 실행하는 자기주도 코딩 학습 시간입니다. 자기주도 학습이 가능한 초등학교 3학년 이상 재원생이 대상입니다.</p>
+      <div class="callout">
+        <ul>
+          <li>결석 시 별도의 보강은 진행되지 않습니다.</li>
+          <li>신청 인원이 많을 경우 참여가 제한될 수 있으며, 해당 시 개별 안내 드리겠습니다.</li>
+          <li>신규 강의 개설 시 오픈랩 시간이 변경될 수 있습니다.</li>
+          <li>별도의 연락이 없을 경우 신청이 정상적으로 완료된 것으로 확정됩니다.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <form id="applyForm" novalidate>
+    <section class="card">
+      <h2><span class="step">1</span>학생 정보</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="name">학생 이름 <span class="req">*</span></label>
+          <input type="text" id="name" placeholder="예) 김디랩" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="phone">학부모 연락처 <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="예) 010-1234-5678" autocomplete="tel" inputmode="numeric">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span>학년 <span class="req">*</span></h2>
+      <div class="pills" id="grades"></div>
+    </section>
+
+    <section class="card">
+      <div class="slot-head">
+        <h2><span class="step">3</span>OpenLab 시간 선택 <span class="req">*</span></h2>
+        <span class="counter" id="counter">0 / 2</span>
+      </div>
+      <p class="hint"><b id="periodHint"></b> 일주일 시간표입니다. 수업 가능한 시간을 골라주세요. 주 1회, 2시간까지 선택할 수 있어요.</p>
+      <div id="slots">
+        <div class="grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      </div>
+    </section>
+
+    <div class="submit-bar">
+      <div class="submit-inner">
+        <div class="summary" id="summary">시간을 선택해주세요.</div>
+        <button type="submit" id="submitBtn">신청하기</button>
+      </div>
+    </div>
+  </form>
+
+  <section id="done" class="card done hidden">
+    <div class="icon">✓</div>
+    <h2 id="doneMessage"></h2>
+    <ul class="done-list" id="doneItems"></ul>
+    <p>별도의 연락이 없을 경우 신청이 정상적으로 완료된 것으로 확정됩니다.</p>
+  </section>
+</div>
+
+<script>
+  var CONFIG = {
+    // OpenLapForm Apps Script 웹앱 배포 주소 (.../exec)
+    API_URL: 'https://script.google.com/macros/s/AKfycbz_wecik2rA7y6faXeYPOpkNsli2Rl3qrpD7IGvA7dgvzSTmSmREEjJgXC3_uUklpawuw/exec'
+  };
+
+  // ---------- Apps Script API ----------
+  function apiGetSlots() {
+    return fetch(CONFIG.API_URL + '?action=slots&_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (res) { if (!res.ok) throw new Error(res.message || '알 수 없는 오류'); return res.slots; });
+  }
+
+  function apiSubmit(data) {
+    // text/plain으로 보내야 브라우저 사전 요청(CORS preflight) 없이 Apps Script에 전달된다.
+    return fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  var GRADES = ['초3~4', '초5~6', '중학생', '고등학생'];
+  var MAX_SLOTS = 2;
+  var slotLabels = {};
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function renderGrades() {
+    var box = document.getElementById('grades');
+    GRADES.forEach(function (grade) {
+      var label = el('label', { 'class': 'pill' });
+      label.appendChild(el('input', { type: 'radio', name: 'grade', value: grade }));
+      label.appendChild(el('span', null, grade));
+      box.appendChild(label);
+    });
+  }
+
+  function splitDate(dateLabel) {
+    // "12.5 (토)" -> ["12.5", "토요일"]
+    var m = /^(.*?)\s*\((.)\)$/.exec(dateLabel);
+    return m ? [m[1].replace('.', '월 ') + '일', m[2] + '요일'] : [dateLabel, ''];
+  }
+
+  function renderSlots(slots) {
+    var box = document.getElementById('slots');
+    box.innerHTML = '';
+    slotLabels = {};
+    if (!slots.length) {
+      box.appendChild(el('div', { 'class': 'empty' }, '현재 신청 가능한 시간이 없습니다.'));
+      return;
+    }
+    var grid = null;
+    var lastDate = null;
+    slots.forEach(function (slot) {
+      slotLabels[slot.id] = slot.dateLabel + ' ' + slot.timeLabel;
+      if (slot.dateLabel !== lastDate) {
+        var day = el('div', { 'class': 'day' });
+        var parts = splitDate(slot.dateLabel);
+        var title = el('div', { 'class': 'day-title' }, parts[0] + ' ');
+        title.appendChild(el('small', null, parts[1]));
+        day.appendChild(title);
+        grid = el('div', { 'class': 'grid' });
+        day.appendChild(grid);
+        box.appendChild(day);
+        lastDate = slot.dateLabel;
+      }
+      var full = slot.remaining <= 0;
+      var label = el('label', { 'class': 'slot' + (full ? ' full' : '') });
+      var input = el('input', { type: 'checkbox', name: 'slot', value: slot.id });
+      if (full) input.disabled = true;
+      label.appendChild(input);
+
+      var card = el('span', { 'class': 'box' });
+      card.appendChild(el('span', { 'class': 'time' }, slot.timeRange || slot.timeLabel));
+      var meta = el('span', { 'class': 'meta' });
+      if (slot.display) {
+        meta.appendChild(el('span', { 'class': 'tag' + (/파이썬|python/i.test(slot.display) ? ' py' : '') }, slot.display));
+      } else {
+        meta.appendChild(el('span'));
+      }
+      var seatText = full ? '마감' : '잔여 ' + slot.remaining + '석';
+      meta.appendChild(el('span', { 'class': 'seat' + (!full && slot.remaining <= 2 ? ' low' : '') }, seatText));
+      card.appendChild(meta);
+      label.appendChild(card);
+      label.appendChild(el('span', { 'class': 'check' }, '✓'));
+      grid.appendChild(label);
+    });
+    updateSelection();
+  }
+
+  // 선택 수 표시 + 2개를 고르면 나머지는 선택할 수 없게 한다.
+  function updateSelection() {
+    var boxes = document.querySelectorAll('input[name=slot]');
+    var checked = Array.prototype.filter.call(boxes, function (b) { return b.checked; });
+    boxes.forEach(function (box) {
+      var full = box.closest('.slot').classList.contains('full');
+      box.disabled = full || (!box.checked && checked.length >= MAX_SLOTS);
+    });
+    var counter = document.getElementById('counter');
+    counter.textContent = checked.length + ' / ' + MAX_SLOTS;
+    counter.classList.toggle('on', checked.length > 0);
+
+    var summary = document.getElementById('summary');
+    summary.innerHTML = '';
+    if (!checked.length) {
+      summary.textContent = '시간을 선택해주세요.';
+    } else {
+      summary.appendChild(el('b', null, checked.length + '개 선택'));
+      summary.appendChild(document.createElement('br'));
+      summary.appendChild(document.createTextNode(checked.map(function (b) { return slotLabels[b.value]; }).join(', ')));
+    }
+  }
+
+  function loadSlots(afterRender) {
+    if (!CONFIG.API_URL) {
+      var b = document.getElementById('slots');
+      b.innerHTML = '';
+      b.appendChild(el('div', { 'class': 'empty' }, '신청 서버 주소(CONFIG.API_URL)가 설정되지 않았습니다.'));
+      return;
+    }
+    apiGetSlots()
+      .then(function (slots) {
+        renderSlots(slots);
+        if (afterRender) afterRender();
+      })
+      .catch(function (err) {
+        var box = document.getElementById('slots');
+        box.innerHTML = '';
+        box.appendChild(el('div', { 'class': 'empty' }, '시간표를 불러오지 못했습니다. 새로고침해주세요. (' + err.message + ')'));
+      });
+  }
+
+  function showError(message) {
+    var summary = document.getElementById('summary');
+    summary.innerHTML = '';
+    summary.appendChild(el('span', { 'class': 'error' }, message));
+  }
+
+  document.getElementById('slots').addEventListener('change', updateSelection);
+
+  document.getElementById('applyForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var gradeInput = document.querySelector('input[name=grade]:checked');
+    var data = {
+      name: document.getElementById('name').value.trim(),
+      grade: gradeInput ? gradeInput.value : '',
+      phone: document.getElementById('phone').value.trim(),
+      slotIds: Array.prototype.map.call(
+        document.querySelectorAll('input[name=slot]:checked'), function (box) { return box.value; })
+    };
+
+    if (!data.name) { document.getElementById('name').focus(); return showError('학생 이름을 입력해주세요.'); }
+    if (!/^01\d{8,9}$/.test(data.phone.replace(/\D/g, ''))) { document.getElementById('phone').focus(); return showError('학부모 연락처를 확인해주세요.'); }
+    if (!data.grade) return showError('학년을 선택해주세요.');
+    if (!data.slotIds.length) return showError('신청할 시간을 선택해주세요.');
+
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '신청 중...';
+
+    apiSubmit(data)
+      .then(function (result) {
+        btn.disabled = false;
+        btn.textContent = '신청하기';
+        if (!result.ok) {
+          showError(result.message);
+          loadSlots(function () { showError(result.message); });  // 남은 자리 최신화
+          return;
+        }
+        document.getElementById('applyForm').classList.add('hidden');
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('doneMessage').textContent = result.message;
+        var list = document.getElementById('doneItems');
+        result.items.forEach(function (item) { list.appendChild(el('li', null, item)); });
+        document.getElementById('done').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '신청하기';
+        showError('오류가 발생했습니다. 다시 시도해주세요. (' + err.message + ')');
+      });
+  });
+
+  // 신청일 기준 1주일(내일 ~ 7일 뒤): 서버가 보여주는 시간표 범위와 같다.
+  function showPeriod() {
+    var today = new Date();
+    var start = new Date(today); start.setDate(today.getDate() + 1);
+    var end = new Date(today); end.setDate(today.getDate() + 7);
+    function md(d) { return (d.getMonth() + 1) + '.' + d.getDate(); }
+    function mdw(d) { return md(d) + ' (' + '일월화수목금토'.charAt(d.getDay()) + ')'; }
+    document.getElementById('period').textContent = md(start) + ' ~ ' + md(end);
+    document.getElementById('periodHint').textContent = mdw(start) + ' ~ ' + mdw(end);
+  }
+
+  showPeriod();
+  renderGrades();
+  loadSlots();
+</script>
+</body>
+</html>
