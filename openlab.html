@@ -193,6 +193,45 @@
     .done-list li { background: var(--line-soft); border-radius: 12px; padding: 12px 14px; font-weight: 700; margin-top: 8px; }
     .done p { color: var(--muted); font-size: 14px; margin: 0; }
 
+    /* ---------- 탭 ---------- */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      margin-top: 12px; padding: 4px; border-radius: 14px; background: var(--card);
+      box-shadow: 0 1px 2px rgba(22,24,29,.04);
+    }
+    .tabs button { background: transparent; color: var(--ink-2); padding: 12px 8px; border-radius: 10px; font-size: 15px; }
+    .tabs button:hover { background: var(--line-soft); }
+    .tabs button.on, .tabs button.on:hover { background: var(--ink); color: #fff; }
+
+    /* ---------- 내 신청 확인·취소 ---------- */
+    .block { display: block; width: 100%; margin-top: 16px; }
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .msg:empty { display: none; }
+    .msg.ok { color: var(--green); }
+    .msg.error { color: var(--red); }
+    .my-list { list-style: none; margin: 0; padding: 0; }
+    .my-list li {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 0; border-top: 1px solid var(--line-soft);
+    }
+    .my-list li:first-child { border-top: none; padding-top: 4px; }
+    .my-list .when b { display: block; font-size: 15px; }
+    .my-list .when span { font-size: 14px; color: var(--ink-2); }
+    .my-list li.canceled .when { color: var(--muted); }
+    .my-list li.canceled .when b, .my-list li.canceled .when span { color: var(--muted); text-decoration: line-through; }
+    .btn-cancel {
+      background: #fff; color: var(--red); border: 1.5px solid #F5C2C2;
+      padding: 8px 16px; font-size: 14px; border-radius: 10px;
+    }
+    .btn-cancel:hover { background: #FDECEC; }
+    .btn-cancel:disabled { background: #fff; color: var(--muted); border-color: var(--line); }
+    .state { flex-shrink: 0; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: var(--line-soft); color: var(--muted); }
+    .btn-sub {
+      margin-top: 18px; background: #fff; color: var(--ink); border: 1.5px solid var(--line);
+      font-size: 15px; padding: 12px 20px;
+    }
+    .btn-sub:hover { background: var(--line-soft); }
+
     .hidden { display: none !important; }
 
     @media (max-width: 520px) {
@@ -220,6 +259,12 @@
     </div>
   </section>
 
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabApply" class="on" aria-selected="true">신청하기</button>
+    <button type="button" role="tab" id="tabMy" aria-selected="false">내 신청 확인·취소</button>
+  </nav>
+
+  <div id="applyView">
   <div id="intro">
     <section class="card">
       <h2>💻 OpenLab에서는 이런 활동을 해요</h2>
@@ -238,6 +283,7 @@
           <li>신청 인원이 많을 경우 참여가 제한될 수 있으며, 해당 시 개별 안내 드리겠습니다.</li>
           <li>신규 강의 개설 시 오픈랩 시간이 변경될 수 있습니다.</li>
           <li>별도의 연락이 없을 경우 신청이 정상적으로 완료된 것으로 확정됩니다.</li>
+          <li>신청 취소는 <b>수업 전날 자정까지</b> 위의 [내 신청 확인·취소]에서 할 수 있습니다.</li>
         </ul>
       </div>
     </section>
@@ -286,8 +332,34 @@
     <div class="icon">✓</div>
     <h2 id="doneMessage"></h2>
     <ul class="done-list" id="doneItems"></ul>
-    <p>별도의 연락이 없을 경우 신청이 정상적으로 완료된 것으로 확정됩니다.</p>
+    <p>별도의 연락이 없을 경우 신청이 정상적으로 완료된 것으로 확정됩니다.<br>취소는 수업 전날 자정까지 할 수 있습니다.</p>
+    <button type="button" class="btn-sub" id="goMyBtn">내 신청 확인·취소</button>
   </section>
+  </div>
+
+  <div id="myView" class="hidden">
+    <form id="lookupForm" class="card" novalidate>
+      <h2>🔎 내 신청 확인·취소</h2>
+      <p class="hint">신청할 때 입력한 학생 이름과 학부모 연락처를 입력해주세요. 취소는 <b>수업 전날 자정까지</b> 할 수 있어요.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="myName">학생 이름</label>
+          <input type="text" id="myName" placeholder="예) 김디랩" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="myPhone">학부모 연락처</label>
+          <input type="tel" id="myPhone" placeholder="예) 010-1234-5678" autocomplete="tel" inputmode="numeric">
+        </div>
+      </div>
+      <button type="submit" class="block" id="lookupBtn">조회하기</button>
+      <div class="msg" id="lookupMsg"></div>
+    </form>
+
+    <section class="card hidden" id="myResult">
+      <h2>신청 내역</h2>
+      <ul class="my-list" id="myList"></ul>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -303,7 +375,9 @@
       .then(function (res) { if (!res.ok) throw new Error(res.message || '알 수 없는 오류'); return res.slots; });
   }
 
-  function apiSubmit(data) {
+  function apiSubmit(data) { return apiPost(data); }
+
+  function apiPost(data) {
     // text/plain으로 보내야 브라우저 사전 요청(CORS preflight) 없이 Apps Script에 전달된다.
     return fetch(CONFIG.API_URL, {
       method: 'POST',
@@ -479,6 +553,121 @@
         btn.textContent = '신청하기';
         showError('오류가 발생했습니다. 다시 시도해주세요. (' + err.message + ')');
       });
+  });
+
+  // ---------- 탭 전환 ----------
+  function setView(view) {
+    var my = view === 'my';
+    document.getElementById('applyView').classList.toggle('hidden', my);
+    document.getElementById('myView').classList.toggle('hidden', !my);
+    document.getElementById('tabApply').classList.toggle('on', !my);
+    document.getElementById('tabMy').classList.toggle('on', my);
+    document.getElementById('tabApply').setAttribute('aria-selected', String(!my));
+    document.getElementById('tabMy').setAttribute('aria-selected', String(my));
+  }
+
+  document.getElementById('tabApply').addEventListener('click', function () { setView('apply'); });
+  document.getElementById('tabMy').addEventListener('click', function () {
+    // 신청 화면에 입력한 이름·연락처가 있으면 옮겨 준다.
+    var myName = document.getElementById('myName');
+    var myPhone = document.getElementById('myPhone');
+    if (!myName.value) myName.value = document.getElementById('name').value;
+    if (!myPhone.value) myPhone.value = document.getElementById('phone').value;
+    setView('my');
+  });
+  document.getElementById('goMyBtn').addEventListener('click', function () {
+    document.getElementById('myName').value = document.getElementById('name').value;
+    document.getElementById('myPhone').value = document.getElementById('phone').value;
+    setView('my');
+    lookup();
+  });
+
+  // ---------- 내 신청 확인·취소 ----------
+  var myQuery = null;
+
+  function setLookupMsg(kind, text) {
+    var msg = document.getElementById('lookupMsg');
+    msg.className = 'msg' + (kind ? ' ' + kind : '');
+    msg.textContent = text || '';
+  }
+
+  function renderMyList(items) {
+    var list = document.getElementById('myList');
+    list.innerHTML = '';
+    document.getElementById('myResult').classList.remove('hidden');
+    if (!items.length) {
+      list.appendChild(el('li', { 'class': 'empty' }, '오늘 이후 신청한 내역이 없습니다.'));
+      return;
+    }
+    items.forEach(function (item) {
+      var li = el('li', item.canceled ? { 'class': 'canceled' } : null);
+      var when = el('div', { 'class': 'when' });
+      when.appendChild(el('b', null, item.dateLabel));
+      when.appendChild(el('span', null, item.timeLabel));
+      li.appendChild(when);
+
+      if (item.canceled) {
+        li.appendChild(el('span', { 'class': 'state' }, '취소됨'));
+      } else if (item.canCancel) {
+        var btn = el('button', { type: 'button', 'class': 'btn-cancel' }, '취소');
+        btn.addEventListener('click', function () { cancel(item, btn); });
+        li.appendChild(btn);
+      } else {
+        li.appendChild(el('span', { 'class': 'state' }, '취소 마감'));
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function lookup() {
+    var name = document.getElementById('myName').value.trim();
+    var phone = document.getElementById('myPhone').value.trim();
+    if (!name) { document.getElementById('myName').focus(); return setLookupMsg('error', '학생 이름을 입력해주세요.'); }
+    if (!/^01\d{8,9}$/.test(phone.replace(/\D/g, ''))) { document.getElementById('myPhone').focus(); return setLookupMsg('error', '학부모 연락처를 확인해주세요.'); }
+
+    var btn = document.getElementById('lookupBtn');
+    btn.disabled = true;
+    btn.textContent = '조회 중...';
+    setLookupMsg('', '');
+    myQuery = { name: name, phone: phone };
+
+    apiPost({ action: 'lookup', name: name, phone: phone })
+      .then(function (res) {
+        if (!res.ok) { setLookupMsg('error', res.message); return; }
+        renderMyList(res.items);
+      })
+      .catch(function (err) { setLookupMsg('error', '조회 중 오류가 발생했습니다. (' + err.message + ')'); })
+      .then(function () { btn.disabled = false; btn.textContent = '조회하기'; });
+  }
+
+  function cancel(item, btn) {
+    if (!myQuery) return;
+    if (!confirm(item.dateLabel + ' ' + item.timeLabel + '\n신청을 취소할까요?')) return;
+
+    btn.disabled = true;
+    btn.textContent = '취소 중...';
+    apiPost({ action: 'cancel', name: myQuery.name, phone: myQuery.phone, slotId: item.slotId })
+      .then(function (res) {
+        if (!res.ok) {
+          setLookupMsg('error', res.message);
+          btn.disabled = false;
+          btn.textContent = '취소';
+          return;
+        }
+        setLookupMsg('ok', res.message);
+        renderMyList(res.items);
+        loadSlots();  // 신청 화면의 남은 자리 최신화
+      })
+      .catch(function (err) {
+        setLookupMsg('error', '취소 중 오류가 발생했습니다. (' + err.message + ')');
+        btn.disabled = false;
+        btn.textContent = '취소';
+      });
+  }
+
+  document.getElementById('lookupForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    lookup();
   });
 
   // 신청일 기준 1주일(내일 ~ 7일 뒤): 서버가 보여주는 시간표 범위와 같다.
