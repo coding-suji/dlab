@@ -99,6 +99,12 @@ h2.sec { font-family: var(--font-display); font-weight: 800; font-size: 24px; li
 .course .meta b { margin-right: 6px; }
 .course .meta .warn { color: var(--c); font-weight: 700; }
 .course.span2 { grid-column: span 2; }
+.course .apply { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--c); color: #fff; text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 17px; padding: 12px 16px; border-radius: 8px; transition: filter .15s; }
+.course .apply:hover { filter: brightness(1.12); }
+.course .apply:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.course .apply svg { width: 18px; height: 18px; }
+.course.span2 .apply { align-self: flex-start; min-width: 260px; }
+
 
 /* 안내 */
 .notice ol { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
@@ -117,6 +123,7 @@ h2.sec { font-family: var(--font-display); font-weight: 800; font-size: 24px; li
 footer.fine { color: #93a4cf; font-size: 12px; text-align: center; padding: 22px 16px 30px; }
 
 @media (max-width: 899px) {
+  .course.span2 .apply { align-self: stretch; min-width: 0; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .courses { grid-template-columns: 1fr; }
   .course.span2 { grid-column: auto; }
@@ -283,6 +290,7 @@ footer.fine { color: #93a4cf; font-size: 12px; text-align: center; padding: 22px
           <div class="tags"><span>클래스별 선착순 마감</span><span class="solid">레고 무료 대여</span></div>
           <p class="desc">레고 블록으로 로봇을 조립하고 모터·센서를 코딩으로 움직이는 로봇 공학 입문</p>
           <div class="meta"><span><b>수업시간</b>오전 10:00 ~ 11:50</span><span class="warn">미취학 아동은 1시간 (별도 문의)</span></div>
+          <a class="apply" href="https://forms.gle/R3gTCarDZwPQEouE7" target="_blank" rel="noopener" aria-label="레고 로보틱스 신청하기 (구글폼, 새 창)">신청하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </article>
 
@@ -296,6 +304,7 @@ footer.fine { color: #93a4cf; font-size: 12px; text-align: center; padding: 22px
           <div class="tags"><span>클래스별 선착순 마감</span></div>
           <p class="desc">스크래치로 게임·애니메이션을 만들며 순차·반복·조건 등 컴퓨팅 사고력의 기초 다지기</p>
           <div class="meta"><span><b>수업시간</b>오전 10:00 ~ 11:50</span></div>
+          <a class="apply" href="https://forms.gle/R3gTCarDZwPQEouE7" target="_blank" rel="noopener" aria-label="블록코딩 신청하기 (구글폼, 새 창)">신청하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </article>
 
@@ -309,6 +318,7 @@ footer.fine { color: #93a4cf; font-size: 12px; text-align: center; padding: 22px
           <div class="tags"><span>클래스별 선착순 마감</span></div>
           <p class="desc">로블록스 스튜디오에서 나만의 3D 게임 월드를 설계하고 직접 만들어보는 메타버스 코딩</p>
           <div class="meta"><span><b>수업시간</b>오전 10:00 ~ 11:50</span></div>
+          <a class="apply" href="https://forms.gle/R3gTCarDZwPQEouE7" target="_blank" rel="noopener" aria-label="로블록스 코딩 신청하기 (구글폼, 새 창)">신청하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </article>
 
@@ -323,6 +333,7 @@ footer.fine { color: #93a4cf; font-size: 12px; text-align: center; padding: 22px
           <p class="desc">데이터·인공지능의 기본 언어 Python 기초 문법을 문제 해결 중심으로 익히는 텍스트코딩</p>
           <p class="hl">고1 정보 내신, 지금부터 준비해야 합니다</p>
           <div class="meta"><span><b>수업시간</b>오전 10:00 ~ 11:50</span></div>
+          <a class="apply" href="https://forms.gle/R3gTCarDZwPQEouE7" target="_blank" rel="noopener" aria-label="파이썬(Python) 신청하기 (구글폼, 새 창)">신청하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </article>
 
@@ -336,6 +347,7 @@ footer.fine { color: #93a4cf; font-size: 12px; text-align: center; padding: 22px
           <div class="tags"><span>클래스별 선착순 마감</span></div>
           <p class="desc">디랩이 개발한 AI 스튜디오로 아이디어를 기획하고 나만의 AI 앱을 만드는 AI 융합 프로젝트</p>
           <div class="meta"><span><b>수업시간</b>오전 10:00 ~ 11:50</span></div>
+          <a class="apply" href="https://forms.gle/R3gTCarDZwPQEouE7" target="_blank" rel="noopener" aria-label="AI 스튜디오 신청하기 (구글폼, 새 창)">신청하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </article>
     </section>
