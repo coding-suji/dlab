@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>디랩 겨울방학특강 신청 (죽전캠퍼스)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --orange: #FA4616;
+      --orange-dark: #D93A0F;
+      --orange-soft: #FFF1EC;
+      --ink: #16181D;
+      --ink-2: #4B5160;
+      --muted: #8A909C;
+      --bg: #F3F4F7;
+      --card: #FFFFFF;
+      --line: #E6E8EC;
+      --line-soft: #F1F2F5;
+      --blue: #2563EB;
+      --blue-soft: #EAF1FE;
+      --green: #2F7A4A;
+      --green-soft: #E9F5EE;
+      --red: #E03131;
+      --radius: 16px;
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 120px; }
+
+    /* ---------- 상단 소개: 포스터 배너 + 눈밭 ---------- */
+    .hero {
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0, #eef6ff 100%);
+      color: #0a1f4a;
+      border-radius: 22px;
+      border-bottom: 5px solid #9dc7ef;
+      box-shadow: 0 1px 2px rgba(10,31,74,.06);
+    }
+    .hero .banner { display: block; width: 100%; height: auto; aspect-ratio: 2.4 / 1; object-fit: cover; background: #050f26; }
+    .hero .in { padding: 6px 22px 22px; }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #2e5079; }
+    .hero h1 { margin: 4px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+    .hero h1 em { font-style: normal; color: #3b82f6; }
+    .hero .lead { margin: 0 0 16px; color: #475569; font-size: 15px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fact { background: #fff; border: 1px solid #d6e6f8; border-radius: 12px; padding: 10px 12px; }
+    .fact .k { font-size: 12px; color: #5b6b86; }
+    .fact .v { font-size: 14px; font-weight: 700; }
+
+    /* ---------- 공통 카드 ---------- */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-top: 12px;
+      box-shadow: 0 1px 2px rgba(22,24,29,.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .step {
+      display: inline-grid; place-items: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--orange); color: #fff; font-size: 12px; font-weight: 800;
+    }
+    .req { color: var(--orange); }
+    .hint { margin: -6px 0 14px; color: var(--muted); font-size: 14px; }
+
+    .activities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .activity {
+      background: var(--line-soft); border-radius: 12px; padding: 12px 10px;
+      font-size: 14px; font-weight: 600; text-align: center;
+    }
+    .activity span { display: block; font-size: 20px; margin-bottom: 2px; }
+    .desc { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); }
+
+    .callout {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px;
+      background: var(--orange-soft); color: #7A2A12; font-size: 14px;
+    }
+    .callout ul { margin: 0; padding-left: 18px; }
+    .callout li + li { margin-top: 4px; }
+
+    /* ---------- 입력 ---------- */
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 13px 14px; font-size: 16px; font-family: inherit;
+      border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field input::placeholder { color: #B4B8C1; }
+    .field input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 4px rgba(250,70,22,.12); }
+
+    .pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pill input { position: absolute; opacity: 0; pointer-events: none; }
+    .pill span {
+      display: block; text-align: center; padding: 12px 6px; border-radius: 12px;
+      border: 1.5px solid var(--line); font-weight: 600; font-size: 15px; cursor: pointer;
+      transition: all .15s;
+    }
+    .pill span:hover { border-color: #C9CDD4; }
+    .pill input:checked + span { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); }
+    .pill input:focus-visible + span { box-shadow: 0 0 0 4px rgba(250,70,22,.2); }
+
+    /* ---------- 시간 선택 ---------- */
+    .slot-head { display: flex; justify-content: space-between; align-items: center; }
+    .counter { font-size: 13px; font-weight: 700; color: var(--ink-2); background: var(--line-soft); padding: 4px 10px; border-radius: 999px; }
+    .counter.on { color: var(--orange-dark); background: var(--orange-soft); }
+    .day { margin-top: 18px; }
+    .day:first-child { margin-top: 4px; }
+    .day-title { display: flex; align-items: baseline; gap: 8px; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+    .day-title small { color: var(--muted); font-weight: 600; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .slot { position: relative; display: block; cursor: pointer; }
+    .slot input { position: absolute; opacity: 0; pointer-events: none; }
+    .slot .box {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff;
+      transition: all .15s;
+    }
+    .slot:hover .box { border-color: #C9CDD4; }
+    .slot .time { font-size: 16px; font-weight: 800; letter-spacing: -.01em; padding-right: 22px; }
+    .slot .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 6px; }
+    .tag { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--green-soft); color: var(--green); }
+    .tag.py { background: var(--blue-soft); color: var(--blue); }
+    .seat { white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .seat.low { color: var(--red); }
+    .check {
+      position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center;
+      color: #fff; font-size: 12px; font-weight: 900; transition: all .15s;
+    }
+    .slot input:checked ~ .box { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 3px rgba(250,70,22,.12); }
+    .slot input:checked ~ .check { background: var(--orange); border-color: var(--orange); }
+    .slot input:focus-visible ~ .box { box-shadow: 0 0 0 4px rgba(250,70,22,.2); }
+    .slot input:disabled ~ .box { opacity: .45; cursor: not-allowed; }
+    .slot.full .box { background: var(--line-soft); opacity: 1; }
+    .slot.full .time { color: var(--muted); text-decoration: line-through; }
+    .slot.full .check { display: none; }
+    .slot.full .seat { color: var(--muted); font-weight: 700; }
+    .slot:has(input:disabled) { cursor: not-allowed; }
+
+    .empty, .loading { text-align: center; padding: 26px 0; color: var(--muted); font-size: 14px; }
+    .skeleton { height: 66px; border-radius: 14px; background: linear-gradient(90deg, var(--line-soft), #E9EBEF, var(--line-soft)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ---------- 제출 바 ---------- */
+    .submit-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+    .submit-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .summary { flex: 1; min-width: 0; font-size: 13px; color: var(--ink-2); }
+    .summary b { color: var(--ink); }
+    .error { color: var(--red); font-weight: 600; }
+    button {
+      flex-shrink: 0;
+      background: var(--orange); color: #fff; border: none; border-radius: 12px;
+      padding: 14px 26px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer;
+      transition: background .15s, transform .05s;
+    }
+    button:hover { background: var(--orange-dark); }
+    button:active { transform: scale(.98); }
+    button:disabled { background: #F5A58F; cursor: wait; }
+
+    /* ---------- 완료 ---------- */
+    .done { text-align: center; padding: 36px 24px; }
+    .done .icon {
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+      background: var(--orange); color: #fff; display: grid; place-items: center; font-size: 32px; font-weight: 900;
+    }
+    .done h2 { justify-content: center; font-size: 20px; }
+    .done-list { list-style: none; padding: 0; margin: 16px auto; max-width: 360px; }
+    .done-list li { background: var(--line-soft); border-radius: 12px; padding: 12px 14px; font-weight: 700; margin-top: 8px; }
+    .done p { color: var(--muted); font-size: 14px; margin: 0; }
+
+    /* ---------- 탭 ---------- */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      margin-top: 12px; padding: 4px; border-radius: 14px; background: var(--card);
+      box-shadow: 0 1px 2px rgba(22,24,29,.04);
+    }
+    .tabs button { background: transparent; color: var(--ink-2); padding: 12px 8px; border-radius: 10px; font-size: 15px; }
+    .tabs button:hover { background: var(--line-soft); }
+    .tabs button.on, .tabs button.on:hover { background: var(--ink); color: #fff; }
+
+    /* ---------- 내 신청 확인·취소 ---------- */
+    .block { display: block; width: 100%; margin-top: 16px; }
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .msg:empty { display: none; }
+    .msg.ok { color: var(--green); }
+    .msg.error { color: var(--red); }
+    .my-list { list-style: none; margin: 0; padding: 0; }
+    .my-list li {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 0; border-top: 1px solid var(--line-soft);
+    }
+    .my-list li:first-child { border-top: none; padding-top: 4px; }
+    .my-list .when b { display: block; font-size: 15px; }
+    .my-list .when span { font-size: 14px; color: var(--ink-2); }
+    .my-list li.canceled .when { color: var(--muted); }
+    .my-list li.canceled .when b, .my-list li.canceled .when span { color: var(--muted); text-decoration: line-through; }
+    .btn-cancel {
+      background: #fff; color: var(--red); border: 1.5px solid #F5C2C2;
+      padding: 8px 16px; font-size: 14px; border-radius: 10px;
+    }
+    .btn-cancel:hover { background: #FDECEC; }
+    .btn-cancel:disabled { background: #fff; color: var(--muted); border-color: var(--line); }
+    .state { flex-shrink: 0; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: var(--line-soft); color: var(--muted); }
+    .btn-sub {
+      margin-top: 18px; background: #fff; color: var(--ink); border: 1.5px solid var(--line);
+      font-size: 15px; padding: 12px 20px;
+    }
+    .btn-sub:hover { background: var(--line-soft); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 520px) {
+      .hero .in { padding: 4px 18px 18px; }
+      .hero h1 { font-size: 26px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .facts .fact:last-child { grid-column: span 2; }
+      .activities { grid-template-columns: repeat(2, 1fr); }
+      .fields { grid-template-columns: 1fr; }
+      .pills { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 20px 16px; }
+    }
+    /* ---------- 특강 선택 카드 ---------- */
+    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .opts.three { grid-template-columns: repeat(3, 1fr); }
+    .opt { position: relative; display: block; cursor: pointer; }
+    .opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .opt .box {
+      display: flex; flex-direction: column; gap: 4px; height: 100%;
+      padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff;
+      transition: all .15s;
+    }
+    .opt:hover .box { border-color: #C9CDD4; }
+    .opt input:checked ~ .box { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 3px rgba(250,70,22,.12); }
+    .opt input:checked ~ .check { background: var(--orange); border-color: var(--orange); }
+    .opt input:focus-visible ~ .box { box-shadow: 0 0 0 4px rgba(250,70,22,.2); }
+    .opt input:disabled ~ .box { background: var(--line-soft); cursor: not-allowed; }
+    .opt input:disabled ~ .box .t { color: var(--muted); }
+    .opt input:disabled ~ .check { display: none; }
+    .opt .check {
+      position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center;
+      color: #fff; font-size: 12px; font-weight: 900; transition: all .15s;
+    }
+    .opt .en { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--orange); }
+    .opt .t { font-size: 16px; font-weight: 800; padding-right: 24px; }
+    .opt .s { font-size: 13px; color: var(--ink-2); }
+    .opt .d { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .opt .fee { margin-top: 2px; font-size: 15px; font-weight: 800; }
+    .opt .dates { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .opt .dates span { font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 6px; background: var(--line-soft); color: var(--ink-2); }
+    .opt input:checked ~ .box .dates span { background: #fff; }
+    .chip { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--line-soft); color: var(--ink-2); }
+    .opt .seat { align-self: flex-start; margin-top: 4px; }
+    .placeholder { padding: 18px; text-align: center; color: var(--muted); font-size: 14px; background: var(--line-soft); border-radius: 12px; }
+
+    .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .checks .pill span { padding: 9px 14px; font-size: 14px; font-weight: 600; }
+    .etc { margin-top: 10px; }
+    .field textarea, .field .input {
+      width: 100%; padding: 13px 14px; font-size: 16px; font-family: inherit;
+      border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+    }
+    .field input:disabled { background: var(--line-soft); }
+    .card > .field { margin-top: 12px; }
+
+    .agree { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+    .agree + .agree { border-top: 1px solid var(--line-soft); }
+    .agree input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--orange); }
+    .agree b { color: var(--ink); }
+    .radios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .my-list .fee { font-size: 13px; color: var(--muted); }
+    .state.wait { background: var(--orange-soft); color: var(--orange-dark); }
+    .state.paid { background: var(--green-soft); color: var(--green); }
+    .done-list li { text-align: left; display: flex; justify-content: space-between; gap: 12px; }
+    .done-list li span { color: var(--ink-2); font-weight: 600; }
+    .contact { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+    .contact a { color: var(--orange-dark); font-weight: 700; text-decoration: none; }
+    .contact p { margin: 4px 0; }
+
+    @media (max-width: 520px) {
+      .opts, .opts.three { grid-template-columns: 1fr; }
+      .radios { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <img class="banner" src="images/winter_camp_2027.png" width="1600" height="400" alt="2027 겨울방학 캠프 · D.LAB WINTER CAMP 2027">
+    <div class="in">
+    <div class="brand">디랩코딩 죽전캠퍼스</div>
+    <h1>겨울방학<em>특강</em> 신청</h1>
+    <p class="lead">2027 겨울방학 코딩캠프 · 클래스별 선착순 마감</p>
+    <div class="facts">
+      <div class="fact"><div class="k">📅 기간</div><div class="v">1/12(화) ~ 2/5(금)</div></div>
+      <div class="fact"><div class="k">⏰ 수업 시간</div><div class="v">오전 10:00 ~ 11:50</div></div>
+      <div class="fact"><div class="k">💳 수강료</div><div class="v">2주 24만 · 4주 48만</div></div>
+    </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabApply" class="on" aria-selected="true">신청하기</button>
+    <button type="button" role="tab" id="tabMy" aria-selected="false">내 신청 확인</button>
+  </nav>
+
+  <div id="applyView">
+  <div id="intro">
+    <section class="card">
+      <h2>📢 신청 전에 확인해주세요</h2>
+      <div class="callout">
+        <ul>
+          <li>각 클래스는 <b>수강료 결제 기준 선착순</b>으로 마감됩니다.</li>
+          <li>신청 접수 후 결제 링크를 보내드리며, <b>결제가 완료되어야 수강이 확정</b>됩니다.</li>
+          <li>2주반은 1차 또는 2차 중 선택, 4주반은 1·2차 연속 수강입니다.</li>
+          <li>모든 과정은 오전 10:00 ~ 11:50, 화·목반 / 수·금반 중 선택합니다.</li>
+          <li>신청 변경·취소는 카카오톡 채널 또는 학원 전화로 문의해주세요.</li>
+        </ul>
+      </div>
+      <p class="desc">과목별 자세한 안내는 <a href="vacation_class.html" style="color:var(--orange-dark);font-weight:700">겨울방학특강 안내 페이지</a>에서 볼 수 있어요.</p>
+    </section>
+  </div>
+
+  <form id="applyForm" novalidate>
+    <section class="card">
+      <h2><span class="step">1</span>과목 선택 <span class="req">*</span></h2>
+      <div class="opts" id="subjects"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span>수강 기간 <span class="req">*</span></h2>
+      <div class="opts three" id="plans"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span>반 선택 <span class="req">*</span></h2>
+      <p class="hint">모든 반은 오전 10:00 ~ 11:50 수업입니다.</p>
+      <div id="bans"><div class="placeholder">시간표를 불러오는 중입니다...</div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span>학생 정보</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="name">학생 이름 <span class="req">*</span></label>
+          <input type="text" id="name" placeholder="예) 김디랩" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="phone">학부모 연락처 <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="예) 010-1234-5678" autocomplete="tel" inputmode="numeric">
+        </div>
+      </div>
+      <div class="field">
+        <label for="school">학교와 학년 <span class="req">*</span></label>
+        <input type="text" id="school" placeholder="예) 대지초6">
+      </div>
+      <div class="field">
+        <label for="experience">코딩교육 경험 <span class="muted" style="font-weight:500;color:var(--muted)">(선택)</span></label>
+        <input type="text" id="experience" maxlength="300" placeholder="예) 스크래치 6개월 / 방과 후 교육">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">5</span>디랩코딩을 알게 된 경로 <span class="req">*</span></h2>
+      <p class="hint">여러 개 선택할 수 있어요.</p>
+      <div class="checks" id="sources"></div>
+      <div class="field etc">
+        <input type="text" id="sourceEtc" maxlength="50" placeholder="기타 (직접 입력)">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">6</span>준비물 <span class="req">*</span></h2>
+      <p class="hint">★ 필수 준비물: <b>개인 노트북</b></p>
+      <div class="radios pills">
+        <label class="pill"><input type="radio" name="laptop" value="지참"><span>네, 노트북을 지참하겠습니다</span></label>
+        <label class="pill"><input type="radio" name="laptop" value="지참 어려움"><span>지참이 어렵습니다</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">7</span>동의 <span class="req">*</span></h2>
+      <label class="agree"><input type="checkbox" id="agreePrivacy">
+        <span><b>개인정보 수집·이용에 동의합니다.</b><br>학생 이름, 학교·학년, 학부모 연락처를 특강 신청 접수와 안내 연락에 사용합니다.</span></label>
+      <label class="agree"><input type="checkbox" id="agreePay">
+        <span><b>결제가 완료되어야 수강이 확정되는 것을 확인했습니다.</b><br>신청 접수 후 결제 링크를 보내드립니다.</span></label>
+    </section>
+
+    <div class="submit-bar">
+      <div class="submit-inner">
+        <div class="summary" id="summary">과목, 수강 기간, 반을 선택해주세요.</div>
+        <button type="submit" id="submitBtn">신청하기</button>
+      </div>
+    </div>
+  </form>
+
+  <section id="done" class="card done hidden">
+    <div class="icon">✓</div>
+    <h2 id="doneMessage"></h2>
+    <ul class="done-list" id="doneItems"></ul>
+    <p>신청 접수 후 결제 링크를 보내드립니다.<br>결제가 완료되어야 수강이 확정됩니다.</p>
+    <button type="button" class="btn-sub" id="goMyBtn">내 신청 확인</button>
+  </section>
+  </div>
+
+  <div id="myView" class="hidden">
+    <form id="lookupForm" class="card" novalidate>
+      <h2>🔎 내 신청 확인</h2>
+      <p class="hint">신청할 때 입력한 학생 이름과 학부모 연락처를 입력해주세요.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="myName">학생 이름</label>
+          <input type="text" id="myName" placeholder="예) 김디랩" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="myPhone">학부모 연락처</label>
+          <input type="tel" id="myPhone" placeholder="예) 010-1234-5678" autocomplete="tel" inputmode="numeric">
+        </div>
+      </div>
+      <button type="submit" class="block" id="lookupBtn">조회하기</button>
+      <div class="msg" id="lookupMsg"></div>
+    </form>
+
+    <section class="card hidden" id="myResult">
+      <h2>신청 내역</h2>
+      <ul class="my-list" id="myList"></ul>
+      <p class="hint" style="margin:12px 0 0">신청 변경·취소는 학원으로 문의해주세요.</p>
+    </section>
+  </div>
+
+  <section class="card contact">
+    <h2>📞 문의</h2>
+    <p>카카오톡 채널: <a href="http://pf.kakao.com/_rYlXX" target="_blank" rel="noopener">디랩코딩 죽전</a></p>
+    <p>대표전화: <a href="tel:031-261-8942">031-261-8942</a> · <a href="tel:010-8166-8942">010-8166-8942</a></p>
+    <p>경기 용인시 수지구 현암로 145 샤르망 3층</p>
+  </section>
+</div>
+
+<script>
+  var CONFIG = {
+    // 겨울방학특강 Apps Script(appscript/vacation) 웹앱 배포 주소 (.../exec)
+    API_URL: 'https://script.google.com/macros/s/AKfycbyui7d-Bics-Sy7RuQArr652AxV8ps8QQa5e1lFNwjq2ivweTtMAGEMJK9Zbps5Qql6/exec'
+  };
+
+  // key: 구글 폼의 과목 선택지 이름 (특강반 탭의 과목 이름과도 같아야 한다), name: 화면에 보이는 이름
+  var SUBJECTS = [
+    { id: 'robotics', key: '레고 로보틱스', name: '레고 로보틱스', en: 'ROBOTICS', target: '6세 ~ 초3', desc: '레고 블록으로 로봇을 조립하고 모터·센서를 코딩으로 움직이는 로봇 공학 입문 (레고 무료 대여)' },
+    { id: 'block', key: '블록코딩', name: '블록코딩', en: 'BLOCK', target: '초2 ~ 초5', desc: '스크래치로 게임·애니메이션을 만들며 컴퓨팅 사고력의 기초 다지기' },
+    { id: 'roblox', key: '로블록스', name: '로블록스 코딩', en: 'METAVERSE', target: '초3 ~ 중등', desc: '로블록스 스튜디오에서 나만의 3D 게임 월드를 설계하고 만드는 메타버스 코딩' },
+    { id: 'python', key: '파이썬 메이커', name: '파이썬(Python)', en: 'PYTHON', target: '초5 ~ 중등', desc: 'Python 기초 문법을 문제 해결 중심으로 익히는 텍스트코딩' },
+    { id: 'ai', key: 'AI 스튜디오', name: 'AI 스튜디오', en: 'AI STUDIO', target: '초4 ~ 중등', desc: '디랩 AI 스튜디오로 아이디어를 기획하고 나만의 AI 앱을 만드는 융합 프로젝트' }
+  ];
+  var PLANS = [
+    { name: '2주반 1차', title: '2주반 · 1차', period: '1/12 ~ 1/22', count: '총 4회', fee: 240000, rounds: ['1차'] },
+    { name: '2주반 2차', title: '2주반 · 2차', period: '1/26 ~ 2/5', count: '총 4회', fee: 240000, rounds: ['2차'] },
+    { name: '4주반', title: '4주반 · 1차+2차', period: '1/12 ~ 2/5', count: '총 8회', fee: 480000, rounds: ['1차', '2차'] }
+  ];
+  var BANS = [{ id: '화목', title: '화·목반' }, { id: '수금', title: '수·금반' }];
+  var DATES = {
+    '1차': { '화목': ['1/12(화)', '1/14(목)', '1/19(화)', '1/21(목)'], '수금': ['1/13(수)', '1/15(금)', '1/20(수)', '1/22(금)'] },
+    '2차': { '화목': ['1/26(화)', '1/28(목)', '2/2(화)', '2/4(목)'], '수금': ['1/27(수)', '1/29(금)', '2/3(수)', '2/5(금)'] }
+  };
+  var SOURCES = ['지인 소개', '네이버 검색', '구글 / 유튜브 검색', '페이스북 / 인스타그램', '블로그',
+    '외부 간판', '맘카페', '전단지 / 브로셔', '언론기사', '재원생', '현수막'];
+
+  var classes = null;  // 서버에서 받은 반별 남은 자리
+
+  // ---------- Apps Script API ----------
+  function apiGet(action) {
+    return fetch(CONFIG.API_URL + '?action=' + action + '&_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (res) { if (!res.ok) throw new Error(res.message || '알 수 없는 오류'); return res; });
+  }
+
+  function apiPost(data) {
+    // text/plain으로 보내야 브라우저 사전 요청(CORS preflight) 없이 Apps Script에 전달된다.
+    return fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  // ---------- 공통 ----------
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function won(n) { return n.toLocaleString('ko-KR') + '원'; }
+  function checkedValue(name) {
+    var input = document.querySelector('input[name=' + name + ']:checked');
+    return input ? input.value : '';
+  }
+  function findSubject(key) { return SUBJECTS.filter(function (s) { return s.key === key; })[0]; }
+  function subjectName(key) { var s = findSubject(key); return s ? s.name : key; }
+  function findPlan(name) { return PLANS.filter(function (p) { return p.name === name; })[0]; }
+
+  function optCard(name, value, parts) {
+    var label = el('label', { 'class': 'opt' });
+    label.appendChild(el('input', { type: 'radio', name: name, value: value }));
+    var box = el('span', { 'class': 'box' });
+    parts.forEach(function (p) { if (p) box.appendChild(p); });
+    label.appendChild(box);
+    label.appendChild(el('span', { 'class': 'check' }, '✓'));
+    return label;
+  }
+
+  // ---------- 1. 과목 / 2. 기간 ----------
+  function renderSubjects() {
+    var box = document.getElementById('subjects');
+    SUBJECTS.forEach(function (s) {
+      box.appendChild(optCard('subject', s.key, [
+        el('span', { 'class': 'en' }, s.en),
+        el('span', { 'class': 't' }, s.name),
+        el('span', { 'class': 'chip' }, s.target),
+        el('span', { 'class': 'd' }, s.desc)
+      ]));
+    });
+    // vacation_class.html의 과목별 [신청하기]에서 ?subject=roblox 처럼 넘어오면 미리 선택
+    var id = new URLSearchParams(location.search).get('subject');
+    var pre = SUBJECTS.filter(function (s) { return s.id === id; })[0];
+    if (pre) document.querySelector('input[name=subject][value="' + pre.key + '"]').checked = true;
+  }
+
+  function renderPlans() {
+    var box = document.getElementById('plans');
+    PLANS.forEach(function (p) {
+      box.appendChild(optCard('plan', p.name, [
+        el('span', { 'class': 't' }, p.title),
+        el('span', { 'class': 's' }, p.period + ' · ' + p.count),
+        el('span', { 'class': 'fee' }, won(p.fee))
+      ]));
+    });
+  }
+
+  // ---------- 3. 반 (남은 자리) ----------
+  function banStatus(subject, plan, ban) {
+    // 4주반은 1차·2차 중 남은 자리가 적은 쪽 기준
+    var remaining = Infinity;
+    var open = true;
+    plan.rounds.forEach(function (round) {
+      var c = (classes || []).filter(function (x) { return x.subject === subject && x.round === round && x.ban === ban; })[0];
+      if (!c || !c.open) { open = false; return; }
+      remaining = Math.min(remaining, c.remaining);
+    });
+    return { open: open, remaining: open ? remaining : 0 };
+  }
+
+  function renderBans() {
+    var box = document.getElementById('bans');
+    var subject = checkedValue('subject');
+    var plan = findPlan(checkedValue('plan'));
+    var prev = checkedValue('ban');
+    box.innerHTML = '';
+
+    if (!classes) { box.appendChild(el('div', { 'class': 'placeholder' }, '시간표를 불러오는 중입니다...')); return; }
+    if (!subject || !plan) { box.appendChild(el('div', { 'class': 'placeholder' }, '과목과 수강 기간을 먼저 선택해주세요.')); updateSummary(); return; }
+
+    var grid = el('div', { 'class': 'opts' });
+    BANS.forEach(function (b) {
+      var st = banStatus(subject, plan, b.id);
+      var dates = el('span', { 'class': 'dates' });
+      plan.rounds.forEach(function (round) {
+        DATES[round][b.id].forEach(function (d) { dates.appendChild(el('span', null, d)); });
+      });
+      var seatText = !st.open ? '운영하지 않음' : st.remaining <= 0 ? '마감' : '잔여 ' + st.remaining + '석';
+      var seat = el('span', { 'class': 'seat' + (st.open && st.remaining > 0 && st.remaining <= 2 ? ' low' : '') }, seatText);
+      var card = optCard('ban', b.id, [el('span', { 'class': 't' }, b.title), dates, seat]);
+      var input = card.querySelector('input');
+      if (!st.open || st.remaining <= 0) input.disabled = true;
+      else if (prev === b.id) input.checked = true;
+      grid.appendChild(card);
+    });
+    box.appendChild(grid);
+    updateSummary();
+  }
+
+  function loadClasses(afterRender) {
+    if (!CONFIG.API_URL) {
+      var b = document.getElementById('bans');
+      b.innerHTML = '';
+      b.appendChild(el('div', { 'class': 'placeholder' }, '신청 서버 주소(CONFIG.API_URL)가 설정되지 않았습니다.'));
+      return;
+    }
+    apiGet('classes')
+      .then(function (res) {
+        classes = res.classes;
+        renderBans();
+        if (afterRender) afterRender();
+      })
+      .catch(function (err) {
+        var box = document.getElementById('bans');
+        box.innerHTML = '';
+        box.appendChild(el('div', { 'class': 'placeholder' }, '시간표를 불러오지 못했습니다. 새로고침해주세요. (' + err.message + ')'));
+      });
+  }
+
+  // ---------- 5. 알게 된 경로 ----------
+  function renderSources() {
+    var box = document.getElementById('sources');
+    SOURCES.forEach(function (s) {
+      var label = el('label', { 'class': 'pill' });
+      label.appendChild(el('input', { type: 'checkbox', name: 'source', value: s }));
+      label.appendChild(el('span', null, s));
+      box.appendChild(label);
+    });
+  }
+
+  // ---------- 선택 요약 / 제출 ----------
+  function updateSummary() {
+    var subject = checkedValue('subject');
+    var plan = findPlan(checkedValue('plan'));
+    var ban = checkedValue('ban');
+    var summary = document.getElementById('summary');
+    summary.innerHTML = '';
+    if (!subject || !plan || !ban) {
+      summary.textContent = '과목, 수강 기간, 반을 선택해주세요.';
+      return;
+    }
+    summary.appendChild(el('b', null, won(plan.fee)));
+    summary.appendChild(document.createElement('br'));
+    summary.appendChild(document.createTextNode(subjectName(subject) + ' · ' + plan.title + ' · ' + ban + '반'));
+  }
+
+  function showError(message) {
+    var summary = document.getElementById('summary');
+    summary.innerHTML = '';
+    summary.appendChild(el('span', { 'class': 'error' }, message));
+  }
+
+  document.getElementById('subjects').addEventListener('change', renderBans);
+  document.getElementById('plans').addEventListener('change', renderBans);
+  document.getElementById('bans').addEventListener('change', updateSummary);
+
+  document.getElementById('applyForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var sources = Array.prototype.map.call(document.querySelectorAll('input[name=source]:checked'), function (b) { return b.value; });
+    var etc = document.getElementById('sourceEtc').value.trim();
+    if (etc) sources.push('기타: ' + etc);
+
+    var data = {
+      action: 'apply',
+      subject: checkedValue('subject'),
+      plan: checkedValue('plan'),
+      ban: checkedValue('ban'),
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      school: document.getElementById('school').value.trim(),
+      experience: document.getElementById('experience').value.trim(),
+      sources: sources,
+      laptop: checkedValue('laptop'),
+      agree: document.getElementById('agreePrivacy').checked && document.getElementById('agreePay').checked
+    };
+
+    if (!data.subject) return showError('과목을 선택해주세요.');
+    if (!data.plan) return showError('수강 기간을 선택해주세요.');
+    if (!data.ban) return showError('반을 선택해주세요.');
+    if (!data.name) { document.getElementById('name').focus(); return showError('학생 이름을 입력해주세요.'); }
+    if (!/^01\d{8,9}$/.test(data.phone.replace(/\D/g, ''))) { document.getElementById('phone').focus(); return showError('학부모 연락처를 확인해주세요.'); }
+    if (!data.school) { document.getElementById('school').focus(); return showError('학교와 학년을 입력해주세요.'); }
+    if (!sources.length) return showError('알게 된 경로를 선택해주세요.');
+    if (!data.laptop) return showError('노트북 지참 여부를 선택해주세요.');
+    if (!data.agree) return showError('동의 항목 2개를 모두 체크해주세요.');
+
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '신청 중...';
+
+    apiPost(data)
+      .then(function (result) {
+        btn.disabled = false;
+        btn.textContent = '신청하기';
+        if (!result.ok) {
+          showError(result.message);
+          loadClasses(function () { showError(result.message); });  // 남은 자리 최신화
+          return;
+        }
+        var it = result.item;
+        document.getElementById('applyForm').classList.add('hidden');
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('doneMessage').textContent = result.message;
+        var list = document.getElementById('doneItems');
+        [['과목', subjectName(it.subject)], ['수강 기간', it.plan], ['반', it.ban], ['수강료', won(it.fee)]].forEach(function (row) {
+          var li = el('li');
+          li.appendChild(el('span', null, row[0]));
+          li.appendChild(el('b', null, row[1]));
+          list.appendChild(li);
+        });
+        document.getElementById('done').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '신청하기';
+        showError('오류가 발생했습니다. 다시 시도해주세요. (' + err.message + ')');
+      });
+  });
+
+  // ---------- 탭 전환 ----------
+  function setView(view) {
+    var my = view === 'my';
+    document.getElementById('applyView').classList.toggle('hidden', my);
+    document.getElementById('myView').classList.toggle('hidden', !my);
+    document.getElementById('tabApply').classList.toggle('on', !my);
+    document.getElementById('tabMy').classList.toggle('on', my);
+    document.getElementById('tabApply').setAttribute('aria-selected', String(!my));
+    document.getElementById('tabMy').setAttribute('aria-selected', String(my));
+  }
+
+  document.getElementById('tabApply').addEventListener('click', function () { setView('apply'); });
+  document.getElementById('tabMy').addEventListener('click', function () {
+    var myName = document.getElementById('myName');
+    var myPhone = document.getElementById('myPhone');
+    if (!myName.value) myName.value = document.getElementById('name').value;
+    if (!myPhone.value) myPhone.value = document.getElementById('phone').value;
+    setView('my');
+  });
+  document.getElementById('goMyBtn').addEventListener('click', function () {
+    document.getElementById('myName').value = document.getElementById('name').value;
+    document.getElementById('myPhone').value = document.getElementById('phone').value;
+    setView('my');
+    lookup();
+  });
+
+  // ---------- 내 신청 확인 ----------
+  function setLookupMsg(kind, text) {
+    var msg = document.getElementById('lookupMsg');
+    msg.className = 'msg' + (kind ? ' ' + kind : '');
+    msg.textContent = text || '';
+  }
+
+  var STATUS_VIEW = {
+    '신청': { text: '결제 대기', cls: 'wait' },
+    '결제완료': { text: '수강 확정', cls: 'paid' },
+    '취소': { text: '취소됨', cls: '' }
+  };
+
+  function renderMyList(items) {
+    var list = document.getElementById('myList');
+    list.innerHTML = '';
+    document.getElementById('myResult').classList.remove('hidden');
+    if (!items.length) {
+      list.appendChild(el('li', { 'class': 'empty' }, '신청한 내역이 없습니다.'));
+      return;
+    }
+    items.forEach(function (item) {
+      var view = STATUS_VIEW[item.status] || { text: item.status, cls: '' };
+      var li = el('li', item.status === '취소' ? { 'class': 'canceled' } : null);
+      var when = el('div', { 'class': 'when' });
+      when.appendChild(el('b', null, subjectName(item.subject)));
+      when.appendChild(el('span', null, item.plan + ' · ' + item.ban));
+      if (item.fee) { when.appendChild(document.createElement('br')); when.appendChild(el('span', { 'class': 'fee' }, won(item.fee))); }
+      li.appendChild(when);
+      li.appendChild(el('span', { 'class': 'state ' + view.cls }, view.text));
+      list.appendChild(li);
+    });
+  }
+
+  function lookup() {
+    var name = document.getElementById('myName').value.trim();
+    var phone = document.getElementById('myPhone').value.trim();
+    if (!name) { document.getElementById('myName').focus(); return setLookupMsg('error', '학생 이름을 입력해주세요.'); }
+    if (!/^01\d{8,9}$/.test(phone.replace(/\D/g, ''))) { document.getElementById('myPhone').focus(); return setLookupMsg('error', '학부모 연락처를 확인해주세요.'); }
+
+    var btn = document.getElementById('lookupBtn');
+    btn.disabled = true;
+    btn.textContent = '조회 중...';
+    setLookupMsg('', '');
+
+    apiPost({ action: 'lookup', name: name, phone: phone })
+      .then(function (res) {
+        if (!res.ok) { setLookupMsg('error', res.message); return; }
+        renderMyList(res.items);
+      })
+      .catch(function (err) { setLookupMsg('error', '조회 중 오류가 발생했습니다. (' + err.message + ')'); })
+      .then(function () { btn.disabled = false; btn.textContent = '조회하기'; });
+  }
+
+  document.getElementById('lookupForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    lookup();
+  });
+
+  renderSubjects();
+  renderPlans();
+  renderSources();
+  loadClasses();
+</script>
+</body>
+</html>
