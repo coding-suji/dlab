@@ -27,12 +27,21 @@ const SUBJECTS = [
   { name: '파이썬 메이커', section: '파이썬' },
   { name: 'AI 스튜디오', section: 'AI 스튜디오' }
 ];
-const ROUNDS = ['1차', '2차'];   // 폼에서는 1회차, 2회차
+const ROUNDS = ['1차', '2차', '3차'];   // 폼에서는 1회차, 2회차, 3회차
 const BANS = ['화목', '수금'];
 const PLANS = /** @type {Record<string, {rounds: string[], fee: number, lego: string}>} */ ({
   '2주반 1차': { rounds: ['1차'], fee: 240000, lego: '110분 4회 수업' },
   '2주반 2차': { rounds: ['2차'], fee: 240000, lego: '110분 4회 수업' },
-  '4주반': { rounds: ['1차', '2차'], fee: 480000, lego: '110분 8회 수업' }
+  '2주반 3차': { rounds: ['3차'], fee: 240000, lego: '110분 4회 수업' },
+  '4주반 1·2차': { rounds: ['1차', '2차'], fee: 480000, lego: '110분 8회 수업' },
+  '4주반 2·3차': { rounds: ['2차', '3차'], fee: 480000, lego: '110분 8회 수업' },
+  '6주반': { rounds: ['1차', '2차', '3차'], fee: 720000, lego: '110분 12회 수업' }
+});
+// 폼 '수업 날짜' 선택지에 쓰는 날짜 (설 연휴 주간 2/8~2/12 제외). setupFormDates()가 이 값으로 폼을 고친다.
+const DATES = /** @type {Record<string, Record<string, string[]>>} */ ({
+  '1차': { '화목': ['1.5(화)', '1.7(목)', '1.12(화)', '1.14(목)'], '수금': ['1.6(수)', '1.8(금)', '1.13(수)', '1.15(금)'] },
+  '2차': { '화목': ['1.19(화)', '1.21(목)', '1.26(화)', '1.28(목)'], '수금': ['1.20(수)', '1.22(금)', '1.27(수)', '1.29(금)'] },
+  '3차': { '화목': ['2.2(화)', '2.4(목)', '2.16(화)', '2.18(목)'], '수금': ['2.3(수)', '2.5(금)', '2.17(수)', '2.19(금)'] }
 });
 const SOURCES = ['지인 소개', '네이버 검색', '구글 / 유튜브 검색', '페이스북 / 인스타그램', '블로그',
   '외부 간판', '맘카페', '전단지 / 브로셔', '언론기사', '재원생', '현수막'];
@@ -245,7 +254,7 @@ function readResponses_(sheet) {
     const pairs = [];
     const seen = /** @type {Record<string, boolean>} */ ({});
     dateIndexes.forEach(idx => {
-      const re = /([12])\s*회차\s*(화목|수금)\s*반/g;
+      const re = /([123])\s*회차\s*(화목|수금)\s*반/g;
       let m;
       while ((m = re.exec(String(row[idx]))) !== null) {
         const k = m[1] + m[2];
@@ -298,7 +307,7 @@ function readClasses_(ss) {
     sheet.setFrozenRows(1);
   }
 
-  const values = sheet.getDataRange().getDisplayValues();
+  let values = sheet.getDataRange().getDisplayValues();
   const headers = values[0].map(v => String(v).trim());
   const subjectIndex = headers.indexOf('과목');
   const roundIndex = headers.indexOf('차수');
@@ -307,6 +316,25 @@ function readClasses_(ss) {
   const activeIndex = headers.indexOf('운영여부');
   if (subjectIndex === -1 || roundIndex === -1 || banIndex === -1) {
     throw new Error(`'${CLASS_SHEET_NAME}' 탭의 필수 컬럼(과목, 차수, 반)을 찾을 수 없습니다.`);
+  }
+
+  // 차수가 늘어난 경우(예: 3차 추가) 빠진 과목·차수·반 줄을 기본 정원으로 덧붙인다.
+  const have = new Set(values.slice(1).map(r =>
+    classKey_(normalizeText_(r[subjectIndex]), normalizeText_(r[roundIndex]), normalizeText_(r[banIndex]).replace(/반$/, ''))));
+  const missing = [];
+  SUBJECTS.forEach(s => ROUNDS.forEach(round => BANS.forEach(ban => {
+    if (have.has(classKey_(s.name, round, ban))) return;
+    const row = headers.map(() => /** @type {any} */ (''));
+    row[subjectIndex] = s.name;
+    row[roundIndex] = round;
+    row[banIndex] = `${ban}반`;
+    if (capacityIndex !== -1) row[capacityIndex] = DEFAULT_CAPACITY;
+    if (activeIndex !== -1) row[activeIndex] = 'O';
+    missing.push(row);
+  })));
+  if (missing.length) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, missing.length, headers.length).setValues(missing);
+    values = sheet.getDataRange().getDisplayValues();
   }
 
   const result = [];
@@ -431,6 +459,37 @@ function buildFormResponse_(form, a) {
   return response;
 }
 
+// ---------------------------------------------------------------- 관리자용 (편집기에서 한 번 실행)
+
+/**
+ * 특강 폼의 '수업 날짜' 선택지를 DATES 기준 1·2·3회차로 바꾸고,
+ * 레고 수업 선택에 '110분 12회 수업'이 없으면 추가한다. 특강반 탭의 3차 줄도 만든다.
+ */
+function setupFormDates() {
+  const ctx = openCamp_();
+  const T = FormApp.ItemType;
+  const flat = (/** @type {string} */ t) => String(t || '').replace(/\s+/g, '');
+  const items = ctx.form.getItems();
+
+  const dateItem = items.filter(i => i.getType() === T.CHECKBOX && flat(i.getTitle()).indexOf('수업날짜') !== -1).pop();
+  if (!dateItem) throw new Error("특강 폼에서 '수업 날짜' 질문을 찾을 수 없습니다.");
+  const choices = [];
+  ROUNDS.forEach(round => BANS.forEach(ban => {
+    choices.push(`${round.charAt(0)}회차 ${ban}반: ${DATES[round][ban].join(', ')}`);
+  }));
+  dateItem.asCheckboxItem().setChoiceValues(choices);
+
+  const lego = items.find(i => i.getType() === T.MULTIPLE_CHOICE && flat(i.getTitle()).indexOf('레고수업을선택') !== -1);
+  if (lego) {
+    const mc = lego.asMultipleChoiceItem();
+    const values = mc.getChoices().map(c => c.getValue());
+    if (values.indexOf('110분 12회 수업') === -1) mc.setChoiceValues(values.concat('110분 12회 수업'));
+  }
+
+  readClasses_(ctx.ss);
+  console.log('수업 날짜 선택지:\n' + choices.join('\n'));
+}
+
 // ---------------------------------------------------------------- 도우미
 
 /**
@@ -438,7 +497,8 @@ function buildFormResponse_(form, a) {
  */
 function planLabel_(pairs) {
   const rounds = Array.from(new Set(pairs.map(p => p.round))).sort();
-  if (rounds.length === 2) return '4주반';
+  if (rounds.length === 3) return '6주반';
+  if (rounds.length === 2) return `4주반 ${rounds.map(r => r.charAt(0)).join('·')}차`;
   if (rounds.length === 1) return `2주반 ${rounds[0]}`;
   return '날짜 미선택';
 }
